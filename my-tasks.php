@@ -1,0 +1,61 @@
+<?php
+require 'includes/init.php';
+login_required();
+$title = 'My tasks';
+$uid = $_SESSION['user_id'];
+
+$posted = $pdo->prepare('SELECT t.*, (SELECT COUNT(*) FROM applications a WHERE a.task_id = t.id) AS applicants
+                         FROM tasks t WHERE t.user_id = ? ORDER BY t.id DESC');
+$posted->execute([$uid]);
+$posted = $posted->fetchAll();
+
+$applied = $pdo->prepare('SELECT a.*, t.title FROM applications a JOIN tasks t ON t.id = a.task_id WHERE a.user_id = ? ORDER BY a.id DESC');
+$applied->execute([$uid]);
+$applied = $applied->fetchAll();
+include 'includes/header.php';
+?>
+<main class="container py-4">
+  <h1 class="h3 fw-bold mb-3">My tasks</h1>
+  <ul class="nav nav-tabs mb-3">
+    <li class="nav-item"><button class="nav-link active" data-bs-toggle="tab" data-bs-target="#posted" type="button">Posted by me</button></li>
+    <li class="nav-item"><button class="nav-link" data-bs-toggle="tab" data-bs-target="#applied" type="button">My applications</button></li>
+  </ul>
+  <div class="tab-content">
+    <div class="tab-pane fade show active" id="posted">
+      <?php if (!$posted): ?><p class="text-muted">You have not posted anything yet. <a href="post-task.php">Post a task</a></p><?php endif; ?>
+      <?php foreach ($posted as $t): ?>
+        <div class="card card-body shadow-sm mb-2 flex-row justify-content-between align-items-center flex-wrap gap-2">
+          <div><strong><?= e($t['title']) ?></strong>
+            <span class="badge text-bg-secondary"><?= e($t['status']) ?></span>
+            <div class="small text-muted"><?= $t['applicants'] ?> applicant(s) | Due <?= e($t['deadline']) ?></div></div>
+          <div class="d-flex gap-2">
+            <a href="task_view.php?id=<?= $t['id'] ?>" class="btn btn-outline-primary btn-sm">View</a>
+            <a href="edit-task.php?id=<?= $t['id'] ?>" class="btn btn-outline-secondary btn-sm">Edit</a>
+            <form method="post" action="delete-task.php" onsubmit="return confirm('Delete this task?');">
+              <input type="hidden" name="id" value="<?= $t['id'] ?>">
+              <button class="btn btn-outline-danger btn-sm">Delete</button></form>
+          </div>
+        </div>
+      <?php endforeach; ?>
+    </div>
+
+    <div class="tab-pane fade" id="applied">
+      <?php if (!$applied): ?><p class="text-muted">You have not applied for any task yet. <a href="browse.php">Browse tasks</a></p><?php endif; ?>
+      <?php foreach ($applied as $a): ?>
+        <div class="card card-body shadow-sm mb-2">
+          <div><strong><?= e($a['title']) ?></strong> <span class="badge text-bg-secondary"><?= e($a['status']) ?></span></div>
+          <?php if ($a['status'] === 'Applied'): ?>
+            <form method="post" action="application.php" class="d-flex gap-2 mt-2">
+              <input type="hidden" name="action" value="update_note">
+              <input type="hidden" name="id" value="<?= $a['id'] ?>">
+              <input type="text" name="note" class="form-control form-control-sm" value="<?= e($a['note']) ?>" placeholder="Your note" maxlength="255">
+              <button class="btn btn-outline-primary btn-sm">Save</button>
+              <button class="btn btn-outline-danger btn-sm" name="action" value="withdraw" onclick="return confirm('Withdraw this application?');">Withdraw</button>
+            </form>
+          <?php else: ?><div class="small text-muted">Note: <?= e($a['note']) ?></div><?php endif; ?>
+        </div>
+      <?php endforeach; ?>
+    </div>
+  </div>
+</main>
+<?php include 'includes/footer.php'; ?>
