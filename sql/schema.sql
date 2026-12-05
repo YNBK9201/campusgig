@@ -1,0 +1,46 @@
+-- CampusGig database (import this in phpMyAdmin)
+CREATE DATABASE IF NOT EXISTS campusgig CHARACTER SET utf8mb4;
+USE campusgig;
+
+CREATE TABLE users (
+  id INT AUTO_INCREMENT PRIMARY KEY,
+  name VARCHAR(100) NOT NULL,
+  email VARCHAR(120) NOT NULL UNIQUE,
+  password_hash VARCHAR(255) NOT NULL,
+  skills VARCHAR(255) DEFAULT '',          -- comma separated, used for skill match
+  role ENUM('Student','Admin') DEFAULT 'Student'
+);
+
+CREATE TABLE tasks (
+  id INT AUTO_INCREMENT PRIMARY KEY,
+  user_id INT NOT NULL,
+  title VARCHAR(100) NOT NULL,
+  description TEXT NOT NULL,
+  category VARCHAR(50) NOT NULL,
+  mode ENUM('Cash','SkillBarter') NOT NULL,
+  amount DECIMAL(10,2) DEFAULT NULL,
+  skill_wanted VARCHAR(60) DEFAULT NULL,
+  deadline DATE NOT NULL,
+  location VARCHAR(100) NOT NULL,
+  status ENUM('Open','Assigned','Cancelled') DEFAULT 'Open',
+  FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE
+);
+
+CREATE TABLE checklist_items (
+  id INT AUTO_INCREMENT PRIMARY KEY,
+  task_id INT NOT NULL,
+  description VARCHAR(80) NOT NULL,
+  FOREIGN KEY (task_id) REFERENCES tasks(id) ON DELETE CASCADE
+);
+
+CREATE TABLE applications (
+  id INT AUTO_INCREMENT PRIMARY KEY,
+  task_id INT NOT NULL,
+  user_id INT NOT NULL,
+  note VARCHAR(255) DEFAULT '',
+  status ENUM('Applied','Assigned','Rejected') DEFAULT 'Applied',
+  created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+  UNIQUE (task_id, user_id),                -- one application per person per task
+  FOREIGN KEY (task_id) REFERENCES tasks(id) ON DELETE CASCADE,
+  FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE
+);
