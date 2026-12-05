@@ -1,0 +1,53 @@
+/* CampusGig - small custom styles on top of Bootstrap 5.3 */
+
+:root {
+  --cg-blue: #1f4e79;
+  --cg-blue-dark: #163a5a;
+  --cg-amber: #f0a500;
+  --cg-green: #2e7d4f;
+  --cg-bg: #f3f6f9;
+}
+
+body {
+  background: var(--cg-bg);
+  font-family: "Segoe UI", Roboto, Arial, sans-serif;
+}
+
+/* overriding bootstrap's primary so buttons match the logo colour */
+.btn-primary {
+  --bs-btn-bg: var(--cg-blue);
+  --bs-btn-border-color: var(--cg-blue);
+  --bs-btn-hover-bg: var(--cg-blue-dark);
+  --bs-btn-hover-border-color: var(--cg-blue-dark);
+  --bs-btn-active-bg: var(--cg-blue-dark);
+}
+.navbar-cg { background: var(--cg-blue); }
+.navbar-brand span { color: var(--cg-amber); }
+
+/* the two task modes get their own badge colour so they are easy to tell apart */
+.badge-cash { background: var(--cg-green); }
+.badge-barter { background: var(--cg-amber); color: #222; }
+
+.task-card { border-left: 4px solid #c9d3dd; }
+.task-card.cash { border-left-color: var(--cg-green); }
+.task-card.barter { border-left-color: var(--cg-amber); }
+
+/* login / register boxes */
+.auth-box { max-width: 440px; margin: 3rem auto; }
+
+/* checklist rows on the post-task page */
+.checklist-row { display: flex; gap: .5rem; margin-bottom: .5rem; }
+
+/* star rating - radios hidden, labels act as stars */
+.stars { display: inline-flex; flex-direction: row-reverse; gap: .15rem; }
+.stars input { position: absolute; opacity: 0; }
+.stars label { font-size: 1.8rem; color: #c4c9ce; cursor: pointer; }
+.stars input:checked ~ label,
+.stars label:hover,
+.stars label:hover ~ label { color: var(--cg-amber); }
+.stars input:focus-visible + label { outline: 2px solid var(--cg-blue); }
+
+.rating-error { display: none; }
+.was-validated .rating-error.show { display: block; }
+
+footer { font-size: .85rem; color: #6c757d; }
