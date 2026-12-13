@@ -40,7 +40,7 @@ function check_task($t) {
     global $CATEGORIES;
     $err = [];
     if (strlen($t['title']) < 5) $err[] = 'Title needs at least 5 characters.';
-    if (strlen($t['description']) < 10) $err[] = 'Description needs at least 10 characters.';
+    if (strlen($t['description']) < 20) $err[] = 'Description needs at least 20 characters.';
     if (!in_array($t['category'], $CATEGORIES)) $err[] = 'Pick a category.';
     if ($t['deadline'] === '' || $t['deadline'] < date('Y-m-d')) $err[] = 'Deadline cannot be in the past.';
     if ($t['location'] === '') $err[] = 'Location is required.';
