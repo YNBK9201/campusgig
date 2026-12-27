@@ -22,6 +22,7 @@
           <li class="nav-item"><a class="nav-link" href="post-task.php">Post a task</a></li>
           <li class="nav-item"><a class="nav-link" href="my-tasks.php">My tasks</a></li>
           <li class="nav-item"><a class="nav-link" href="verify.php">Verify completion</a></li>
+          <li class="nav-item"><a class="nav-link" href="reports.php">Reports</a></li>
         </ul>
         <span class="navbar-text me-3 small">Hi, <?= e($_SESSION['user_name']) ?></span>
         <a class="btn btn-outline-light btn-sm" href="logout.php">Log out</a>
