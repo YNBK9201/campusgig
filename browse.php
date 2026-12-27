@@ -7,12 +7,18 @@ $title = 'Browse tasks';
 $cat = $_GET['category'] ?? '';
 $mode = $_GET['mode'] ?? '';
 $q = trim($_GET['q'] ?? '');
+$due = $_GET['due'] ?? '';
+
+// ignore a due date that is not a real date
+$d = DateTime::createFromFormat('Y-m-d', $due);
+if (!$d || $d->format('Y-m-d') !== $due) $due = '';
 
 $sql = "SELECT t.*, u.name AS poster FROM tasks t JOIN users u ON u.id = t.user_id WHERE t.status = 'Open'";
 $params = [];
 if ($cat !== '')  { $sql .= ' AND t.category = ?'; $params[] = $cat; }
 if ($mode !== '') { $sql .= ' AND t.mode = ?';     $params[] = $mode; }
 if ($q !== '')    { $sql .= ' AND (t.title LIKE ? OR t.description LIKE ?)'; $params[] = "%$q%"; $params[] = "%$q%"; }
+if ($due !== '')  { $sql .= ' AND t.deadline <= ?'; $params[] = $due; }
 $sql .= ' ORDER BY t.deadline';
 
 $stmt = $pdo->prepare($sql);
@@ -24,16 +30,22 @@ include 'includes/header.php';
   <h1 class="h3 fw-bold mb-3">Open tasks</h1>
   <form class="row g-2 mb-4" method="get">
     <div class="col-md-4"><input type="search" name="q" class="form-control" placeholder="Search tasks" value="<?= e($q) ?>"></div>
-    <div class="col-md-3"><select name="category" class="form-select">
+    <div class="col-md-4"><select name="category" class="form-select">
       <option value="">All categories</option>
       <?php foreach ($CATEGORIES as $c): ?><option <?= $cat === $c ? 'selected' : '' ?>><?= e($c) ?></option><?php endforeach; ?>
     </select></div>
-    <div class="col-md-3"><select name="mode" class="form-select">
+    <div class="col-md-4"><select name="mode" class="form-select">
       <option value="">Cash and Skill-Barter</option>
       <option value="Cash" <?= $mode === 'Cash' ? 'selected' : '' ?>>Cash only</option>
       <option value="SkillBarter" <?= $mode === 'SkillBarter' ? 'selected' : '' ?>>Skill-Barter only</option>
     </select></div>
+    <!-- second line: due date, filter button and a link to clear everything -->
+    <div class="col-md-4"><div class="input-group">
+      <span class="input-group-text">Due by</span>
+      <input type="date" name="due" class="form-control" value="<?= e($due) ?>">
+    </div></div>
     <div class="col-md-2"><button class="btn btn-primary w-100">Filter</button></div>
+    <div class="col-md-2 align-self-center"><a href="browse.php" class="small">Clear filters</a></div>
   </form>
 
   <?php if (!$tasks): ?>
