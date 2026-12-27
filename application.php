@@ -37,6 +37,27 @@ if ($action === 'withdraw') {                    // DELETE
     go('my-tasks.php');
 }
 
+if ($action === 'submit') {                      // UPDATE (applicant sends the finished work)
+    $note = trim($_POST['submission_note'] ?? '');
+    if (strlen($note) < 10 || strlen($note) > 500) {
+        flash('Describe your work in 10 to 500 characters.', 'danger');
+        go('my-tasks.php');
+    }
+    // only my own application, and only while it is Assigned
+    $stmt = $pdo->prepare("UPDATE applications SET status = 'Submitted', submission_note = ?, submitted_at = NOW()
+                           WHERE id = ? AND user_id = ? AND status = 'Assigned'");
+    $stmt->execute([$note, $_POST['id'] ?? 0, $uid]);
+    if ($stmt->rowCount() === 1) {
+        // the task moves to Submitted as well
+        $pdo->prepare("UPDATE tasks t JOIN applications a ON a.task_id = t.id SET t.status = 'Submitted' WHERE a.id = ?")
+            ->execute([$_POST['id']]);
+        flash('Work submitted. The poster will check it.');
+    } else {
+        flash('You cannot submit work for this application.', 'danger');
+    }
+    go('my-tasks.php');
+}
+
 if ($action === 'assign') {                      // UPDATE (poster picks one applicant)
     $stmt = $pdo->prepare('SELECT a.*, t.user_id AS poster FROM applications a JOIN tasks t ON t.id = a.task_id WHERE a.id = ?');
     $stmt->execute([$_POST['id'] ?? 0]);

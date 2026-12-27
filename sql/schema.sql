@@ -22,7 +22,7 @@ CREATE TABLE tasks (
   skill_wanted VARCHAR(60) DEFAULT NULL,
   deadline DATE NOT NULL,
   location VARCHAR(100) NOT NULL,
-  status ENUM('Open','Assigned','Cancelled') DEFAULT 'Open',
+  status ENUM('Open','Assigned','Submitted','Completed','Cancelled') DEFAULT 'Open',
   FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE
 );
 
@@ -38,8 +38,10 @@ CREATE TABLE applications (
   task_id INT NOT NULL,
   user_id INT NOT NULL,
   note VARCHAR(255) DEFAULT '',
-  status ENUM('Applied','Assigned','Rejected') DEFAULT 'Applied',
+  status ENUM('Applied','Assigned','Submitted','Completed','Rejected') DEFAULT 'Applied',
   created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+  submission_note VARCHAR(500) DEFAULT NULL,   -- what the applicant says they finished
+  submitted_at TIMESTAMP NULL DEFAULT NULL,
   UNIQUE (task_id, user_id),                -- one application per person per task
   FOREIGN KEY (task_id) REFERENCES tasks(id) ON DELETE CASCADE,
   FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE

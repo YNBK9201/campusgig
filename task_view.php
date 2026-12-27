@@ -58,7 +58,8 @@ include 'includes/header.php';
       <div class="card card-body shadow-sm mb-2 flex-row justify-content-between align-items-center">
         <div><strong><?= e($a['name']) ?></strong> <span class="badge text-bg-secondary"><?= e($a['status']) ?></span>
           <div class="small text-muted">Skills: <?= e($a['skills'] ?: 'none listed') ?></div>
-          <div class="small"><?= e($a['note']) ?></div></div>
+          <div class="small"><?= e($a['note']) ?></div>
+          <?php if ($a['submission_note']): ?><div class="small mt-1"><strong>Submitted work:</strong> <?= e($a['submission_note']) ?></div><?php endif; ?></div>
         <?php if ($task['status'] === 'Open'): ?>
           <form method="post" action="application.php">
             <input type="hidden" name="action" value="assign">

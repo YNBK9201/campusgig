@@ -52,6 +52,20 @@ include 'includes/header.php';
               <button class="btn btn-outline-primary btn-sm">Save</button>
               <button class="btn btn-outline-danger btn-sm" name="action" value="withdraw" onclick="return confirm('Withdraw this application?');">Withdraw</button>
             </form>
+          <?php elseif ($a['status'] === 'Assigned'): ?>
+            <div class="small text-muted mb-2">Note: <?= e($a['note']) ?></div>
+            <!-- the poster picked me, so now I can send the finished work -->
+            <form method="post" action="application.php" class="submitWorkForm" novalidate>
+              <input type="hidden" name="action" value="submit">
+              <input type="hidden" name="id" value="<?= $a['id'] ?>">
+              <label class="form-label small fw-bold">You got this task. Describe the work you finished</label>
+              <div class="mb-2"><textarea name="submission_note" class="form-control" rows="2" maxlength="500" required></textarea>
+                <div class="invalid-feedback">Write at least 10 characters about the work.</div></div>
+              <button class="btn btn-primary btn-sm">Submit work</button>
+            </form>
+          <?php elseif ($a['status'] === 'Submitted'): ?>
+            <div class="small mt-1"><strong>Your submitted work:</strong> <?= e($a['submission_note']) ?></div>
+            <div class="small text-muted">Waiting for the poster to check it.</div>
           <?php else: ?><div class="small text-muted">Note: <?= e($a['note']) ?></div><?php endif; ?>
         </div>
       <?php endforeach; ?>

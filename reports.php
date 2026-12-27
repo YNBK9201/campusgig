@@ -11,7 +11,7 @@ $isAdmin = $stmt->fetchColumn() === 'Admin';
 
 if ($isAdmin) {
     // report 1: how many tasks are in each status
-    $status = ['Open' => 0, 'Assigned' => 0, 'Cancelled' => 0];
+    $status = ['Open' => 0, 'Assigned' => 0, 'Submitted' => 0, 'Completed' => 0, 'Cancelled' => 0];
     foreach ($pdo->query('SELECT status, COUNT(*) AS total FROM tasks GROUP BY status') as $row) {
         $status[$row['status']] = $row['total'];
     }
@@ -37,7 +37,7 @@ $posted = $pdo->prepare('SELECT COUNT(*) FROM tasks WHERE user_id = ?');
 $posted->execute([$uid]);
 $posted = $posted->fetchColumn();
 
-$apps = $pdo->prepare("SELECT COUNT(*) AS sent, SUM(status = 'Assigned') AS assigned, SUM(status = 'Rejected') AS rejected
+$apps = $pdo->prepare("SELECT COUNT(*) AS sent, SUM(status IN ('Assigned', 'Submitted', 'Completed')) AS assigned, SUM(status = 'Rejected') AS rejected
                        FROM applications WHERE user_id = ?");
 $apps->execute([$uid]);
 $apps = $apps->fetch();   // SUM gives NULL when there are no rows, so cast to int when printing
@@ -51,13 +51,15 @@ include 'includes/header.php';
 
     <h2 class="h5 fw-bold">1. Tasks by status <span class="badge text-bg-warning ms-1">Admin only</span></h2>
     <div class="row g-3 mb-4">
-      <div class="col-6 col-md-3"><div class="card card-body bg-light">
+      <div class="col-6 col-md"><div class="card card-body bg-light">
         <div class="small text-muted">Total tasks</div><div class="fs-3 fw-bold"><?= $totalTasks ?></div></div></div>
-      <div class="col-6 col-md-3"><div class="card card-body bg-success-subtle">
+      <div class="col-6 col-md"><div class="card card-body bg-success-subtle">
         <div class="small text-success-emphasis">Open</div><div class="fs-3 fw-bold text-success-emphasis"><?= $status['Open'] ?></div></div></div>
-      <div class="col-6 col-md-3"><div class="card card-body bg-primary-subtle">
+      <div class="col-6 col-md"><div class="card card-body bg-primary-subtle">
         <div class="small text-primary-emphasis">Assigned</div><div class="fs-3 fw-bold text-primary-emphasis"><?= $status['Assigned'] ?></div></div></div>
-      <div class="col-6 col-md-3"><div class="card card-body bg-danger-subtle">
+      <div class="col-6 col-md"><div class="card card-body bg-warning-subtle">
+        <div class="small text-warning-emphasis">Submitted</div><div class="fs-3 fw-bold text-warning-emphasis"><?= $status['Submitted'] ?></div></div></div>
+      <div class="col-6 col-md"><div class="card card-body bg-danger-subtle">
         <div class="small text-danger-emphasis">Cancelled</div><div class="fs-3 fw-bold text-danger-emphasis"><?= $status['Cancelled'] ?></div></div></div>
     </div>
 
@@ -100,7 +102,8 @@ include 'includes/header.php';
 
   <?php endif; ?>
 
-<h2 class="h5 fw-bold"><?= $isAdmin ? 4 : 1 ?>. My summary <span class="badge text-bg-secondary ms-1">All users</span></h2>
+  <!-- admin sees reports 1 to 3 first, so this one is number 4 for them and number 1 for a normal user -->
+  <h2 class="h5 fw-bold"><?= $isAdmin ? 4 : 1 ?>. My summary <span class="badge text-bg-secondary ms-1">All users</span></h2>
   <div class="row g-3">
     <div class="col-6 col-md-3"><div class="card card-body bg-light">
       <div class="small text-muted">Tasks I posted</div><div class="fs-3 fw-bold"><?= (int)$posted ?></div></div></div>

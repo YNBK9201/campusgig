@@ -1,19 +1,19 @@
 <?php
 // init.php - session, DB connection and functions.
 session_start();
-
+//DB connection
 $pdo = new PDO('mysql:host=localhost;dbname=campusgig;charset=utf8mb4', 'root', '', [
     PDO::ATTR_ERRMODE => PDO::ERRMODE_EXCEPTION,
     PDO::ATTR_DEFAULT_FETCH_MODE => PDO::FETCH_ASSOC,
 ]);
-
+//categories for tasks, used in forms and validation
 $CATEGORIES = ['Tutoring', 'Design', 'Errands', 'Event help', 'Proof-reading'];
 
-// escape text before printing it in html
+// escape text before printing it in html-to block Cross-Site Scripting
 function e($text) { return htmlspecialchars((string)$text, ENT_QUOTES, 'UTF-8'); }
-
+//redirect to pages
 function go($url) { header("Location: $url"); exit; }
-
+//display flash messages
 function flash($msg, $type = 'success') { $_SESSION['flash'] = [$msg, $type]; }
 
 // pages that need a logged in user call this at the top
