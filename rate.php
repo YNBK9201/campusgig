@@ -37,6 +37,9 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && !$old) {
     if (!$errors) {
         $pdo->prepare('INSERT INTO ratings (application_id, rater_id, rated_id, score, comment) VALUES (?, ?, ?, ?, ?)')
             ->execute([$app['id'], $uid, $otherId, $score, $comment]);
+        $me = $pdo->prepare('SELECT name FROM users WHERE id = ?');
+        $me->execute([$uid]);
+        notify($otherId, $me->fetchColumn() . ' rated you ' . $score . ' star' . ($score == 1 ? '' : 's') . ' for "' . $app['title'] . '".', 'reports.php');
         flash('Thanks, your rating was saved.');
         go('my-tasks.php');
     }

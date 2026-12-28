@@ -37,6 +37,23 @@ function admin_required() {
     if (!is_admin()) { flash('That page is for admins only.', 'danger'); go('browse.php'); }
 }
 
+// saves a message for a user, they see it on the Notifications page
+function notify($userId, $message, $link = null) {
+    global $pdo;
+    $message = mb_strimwidth($message, 0, 255, '...');   // column is 255 long
+    $pdo->prepare('INSERT INTO notifications (user_id, message, link) VALUES (?, ?, ?)')
+        ->execute([$userId, $message, $link]);
+}
+
+// how many unread messages the logged in user has (shown in the menu)
+function unread_count() {
+    global $pdo;
+    if (!isset($_SESSION['user_id'])) return 0;
+    $stmt = $pdo->prepare('SELECT COUNT(*) FROM notifications WHERE user_id = ? AND is_read = 0');
+    $stmt->execute([$_SESSION['user_id']]);
+    return (int)$stmt->fetchColumn();
+}
+
 // reads the task fields from the form
 function task_from_post() {
     return [

@@ -9,6 +9,10 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     $stmt->execute([$_POST['id'] ?? 0, $_SESSION['user_id']]);
 
     if ($stmt->rowCount() === 1) {
+        // tell the applicants before their status changes
+        $who = $pdo->prepare("SELECT a.user_id, t.title FROM applications a JOIN tasks t ON t.id = a.task_id WHERE a.task_id = ? AND a.status IN ('Applied', 'Assigned')");
+        $who->execute([$_POST['id']]);
+        foreach ($who->fetchAll() as $w) notify($w['user_id'], 'The poster cancelled "' . $w['title'] . '".', 'my-tasks.php');
         // the people who applied can't go on with this task, so their applications are cancelled too
         $pdo->prepare("UPDATE applications SET status = 'Cancelled' WHERE task_id = ? AND status IN ('Applied', 'Assigned')")
             ->execute([$_POST['id']]);

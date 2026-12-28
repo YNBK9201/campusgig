@@ -26,6 +26,8 @@
           <?php if (is_admin()): ?>
             <li class="nav-item"><a class="nav-link" href="admin-categories.php">Categories</a></li>
           <?php endif; ?>
+          <?php $unread = unread_count(); ?>
+          <li class="nav-item"><a class="nav-link" href="notifications.php">Notifications<?php if ($unread): ?> <span class="badge text-bg-warning"><?= $unread ?></span><?php endif; ?></a></li>
         </ul>
         <span class="navbar-text me-3 small">Hi, <?= e($_SESSION['user_name']) ?></span>
         <a class="btn btn-outline-light btn-sm" href="logout.php">Log out</a>
