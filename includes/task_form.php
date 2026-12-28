@@ -40,10 +40,15 @@
       <input type="text" class="form-control" id="skillWanted" name="skill_wanted" maxlength="60" value="<?= e($task['skill_wanted']) ?>">
       <div class="invalid-feedback">Say which skill you want in return.</div></div>
 
-    <?php if (!$editing): ?>
-    <!-- checklist is set when posting; rows are added by validation.js -->
+    <?php if ($editing && !$checklistOpen): ?>
+    <!-- somebody is already working on it, so the checklist is locked -->
+    <div class="mb-3"><span class="form-label d-block">Completion checklist <span class="badge text-bg-secondary">locked</span></span>
+      <ul class="small mb-1"><?php foreach ($items as $it): ?><li><?= e($it) ?></li><?php endforeach; ?></ul>
+      <div class="form-text">The checklist cannot change after an applicant is assigned.</div></div>
+    <?php else: ?>
+    <!-- rows are added by validation.js (on edit it fills them with the saved items) -->
     <div class="mb-3"><span class="form-label d-block">Completion checklist <span class="text-muted">(2 to 4 items)</span></span>
-      <div id="checklistList"></div>
+      <div id="checklistList" data-items="<?= e(json_encode(array_values($items ?? []))) ?>"></div>
       <button type="button" id="addItem" class="btn btn-outline-secondary btn-sm">+ Add item</button></div>
     <?php endif; ?>
 

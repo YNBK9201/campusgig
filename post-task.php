@@ -3,6 +3,8 @@ require 'includes/init.php';
 login_required();
 $title = 'Post a task';
 $editing = false;
+$checklistOpen = true;   // new task, checklist is open
+$items = [];
 $errors = [];
 $task = ['title' => '', 'description' => '', 'category' => '', 'deadline' => '', 'location' => '',
          'mode' => 'Cash', 'amount' => '', 'skill_wanted' => ''];
@@ -12,7 +14,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     $errors = check_task($task);
 
     // keep only the checklist rows that were filled in
-    $items = array_filter(array_map('trim', $_POST['items'] ?? []));
+    $items = array_values(array_filter(array_map('trim', $_POST['items'] ?? [])));
     if (count($items) < 2 || count($items) > 4) $errors[] = 'Add 2 to 4 checklist items.';
 
     if (!$errors) {

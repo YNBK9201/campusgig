@@ -1,3 +1,10 @@
+/*
+  validation.js - client side checks for CampusGig forms.
+  This only helps the user fix mistakes quickly. The PHP code
+  has to repeat every check on the server later (week 4/6),
+  because anyone can switch JavaScript off.
+*/
+
 // campus mail only - change the domain if the faculty uses another one
 var EMAIL_PATTERN = /^[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}$/;
 
@@ -132,7 +139,7 @@ if (taskForm) {
     });
   }
 
-  function addItem() {
+  function addItem(value) {
     var row = document.createElement("div");
     row.className = "checklist-row";
     row.innerHTML =
@@ -144,14 +151,29 @@ if (taskForm) {
       row.remove();
       refreshButtons();
     });
+    if (typeof value === "string") row.querySelector("input").value = value; // saved item on the edit page
     list.appendChild(row);
     refreshButtons();
   }
 
   if (list) {
-    addBtn.addEventListener("click", addItem);
-    addItem();
-    addItem(); // start with the two required rows
+    addBtn.addEventListener("click", function () {
+      addItem();
+    });
+    var saved = [];
+    try {
+      saved = JSON.parse(list.dataset.items || "[]");
+    } catch (err) {
+      saved = [];
+    }
+    if (saved.length) {
+      saved.forEach(function (text) {
+        addItem(text);
+      }); // edit page: show what is saved
+    } else {
+      addItem();
+      addItem(); // post page: start with the two required rows
+    }
   }
 
   attachSubmit(
