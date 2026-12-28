@@ -59,6 +59,8 @@ include 'includes/header.php';
         <div class="small text-primary-emphasis">Assigned</div><div class="fs-3 fw-bold text-primary-emphasis"><?= $status['Assigned'] ?></div></div></div>
       <div class="col-6 col-md"><div class="card card-body bg-warning-subtle">
         <div class="small text-warning-emphasis">Submitted</div><div class="fs-3 fw-bold text-warning-emphasis"><?= $status['Submitted'] ?></div></div></div>
+      <div class="col-6 col-md"><div class="card card-body bg-info-subtle">
+        <div class="small text-info-emphasis">Completed</div><div class="fs-3 fw-bold text-info-emphasis"><?= $status['Completed'] ?></div></div></div>
       <div class="col-6 col-md"><div class="card card-body bg-danger-subtle">
         <div class="small text-danger-emphasis">Cancelled</div><div class="fs-3 fw-bold text-danger-emphasis"><?= $status['Cancelled'] ?></div></div></div>
     </div>

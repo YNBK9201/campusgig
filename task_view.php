@@ -60,6 +60,9 @@ include 'includes/header.php';
           <div class="small text-muted">Skills: <?= e($a['skills'] ?: 'none listed') ?></div>
           <div class="small"><?= e($a['note']) ?></div>
           <?php if ($a['submission_note']): ?><div class="small mt-1"><strong>Submitted work:</strong> <?= e($a['submission_note']) ?></div><?php endif; ?></div>
+        <?php if ($a['status'] === 'Submitted'): ?>
+          <a href="verify.php?id=<?= $a['id'] ?>" class="btn btn-warning btn-sm">Check work</a>
+        <?php endif; ?>
         <?php if ($task['status'] === 'Open'): ?>
           <form method="post" action="application.php">
             <input type="hidden" name="action" value="assign">

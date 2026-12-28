@@ -214,9 +214,7 @@ var verifyForm = document.getElementById("verifyForm");
 if (verifyForm) {
   var checks = verifyForm.querySelectorAll(".check-item");
   var completeBtn = document.getElementById("completeBtn");
-  var rejectBtn = document.getElementById("rejectBtn");
   var reason = document.getElementById("reason");
-  var starError = document.getElementById("starError");
 
   // Mark Completed only works when every checklist box is ticked
   function updateComplete() {
@@ -231,47 +229,18 @@ if (verifyForm) {
   });
   updateComplete();
 
-  var action = "";
-  completeBtn.addEventListener("click", function () {
-    action = "complete";
-  });
-  rejectBtn.addEventListener("click", function () {
-    action = "reject";
-  });
-
+  // rejecting needs a reason so the applicant knows what to fix
   verifyForm.addEventListener("submit", function (e) {
-    e.preventDefault();
-    verifyForm.classList.add("was-validated");
-    var ok = true;
-
-    if (action === "reject") {
-      // rejecting needs a reason so the applicant knows what to fix
-      if (reason.value.trim().length < 10) {
-        reason.setCustomValidity("Give a short reason (10+ characters).");
-        ok = false;
-      } else {
-        reason.setCustomValidity("");
-      }
-      starError.classList.remove("show");
-    } else {
-      reason.setCustomValidity("");
-      // rating only matters when the task is completed
-      if (!verifyForm.querySelector('input[name="score"]:checked')) {
-        starError.classList.add("show");
-        ok = false;
-      } else {
-        starError.classList.remove("show");
-      }
+    var clicked = e.submitter ? e.submitter.value : "";
+    if (clicked === "reject" && reason.value.trim().length < 10) {
+      e.preventDefault();
+      reason.setCustomValidity("Give a short reason (10+ characters).");
+      verifyForm.classList.add("was-validated");
+      reason.focus();
     }
-
-    if (ok) {
-      alert(
-        action === "reject"
-          ? "Submission rejected (demo only)."
-          : "Task completed (demo only).",
-      );
-      window.location.href = "browse.php";
-    }
+  });
+  reason.addEventListener("input", function () {
+    reason.setCustomValidity("");
   });
 }
 

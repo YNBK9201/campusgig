@@ -30,6 +30,7 @@ include 'includes/header.php';
             <div class="small text-muted"><?= $t['applicants'] ?> applicant(s) | Due <?= e($t['deadline']) ?></div></div>
           <div class="d-flex gap-2">
             <a href="task_view.php?id=<?= $t['id'] ?>" class="btn btn-outline-primary btn-sm">View</a>
+            <?php if ($t['status'] === 'Submitted'): ?><a href="verify.php" class="btn btn-warning btn-sm">Check work</a><?php endif; ?>
             <a href="edit-task.php?id=<?= $t['id'] ?>" class="btn btn-outline-secondary btn-sm">Edit</a>
             <form method="post" action="delete-task.php" onsubmit="return confirm('Delete this task?');">
               <input type="hidden" name="id" value="<?= $t['id'] ?>">
@@ -54,6 +55,9 @@ include 'includes/header.php';
             </form>
           <?php elseif ($a['status'] === 'Assigned'): ?>
             <div class="small text-muted mb-2">Note: <?= e($a['note']) ?></div>
+            <?php if ($a['reject_reason']): ?>
+              <div class="alert alert-warning py-2 small">The poster sent your work back: <?= e($a['reject_reason']) ?></div>
+            <?php endif; ?>
             <!-- the poster picked me, so now I can send the finished work -->
             <form method="post" action="application.php" class="submitWorkForm" novalidate>
               <input type="hidden" name="action" value="submit">
@@ -66,6 +70,9 @@ include 'includes/header.php';
           <?php elseif ($a['status'] === 'Submitted'): ?>
             <div class="small mt-1"><strong>Your submitted work:</strong> <?= e($a['submission_note']) ?></div>
             <div class="small text-muted">Waiting for the poster to check it.</div>
+          <?php elseif ($a['status'] === 'Completed'): ?>
+            <div class="small mt-1"><strong>Your submitted work:</strong> <?= e($a['submission_note']) ?></div>
+            <div class="small text-success">The poster accepted your work.</div>
           <?php else: ?><div class="small text-muted">Note: <?= e($a['note']) ?></div><?php endif; ?>
         </div>
       <?php endforeach; ?>

@@ -44,7 +44,7 @@ if ($action === 'submit') {                      // UPDATE (applicant sends the 
         go('my-tasks.php');
     }
     // only my own application, and only while it is Assigned
-    $stmt = $pdo->prepare("UPDATE applications SET status = 'Submitted', submission_note = ?, submitted_at = NOW()
+    $stmt = $pdo->prepare("UPDATE applications SET status = 'Submitted', submission_note = ?, submitted_at = NOW(), reject_reason = NULL
                            WHERE id = ? AND user_id = ? AND status = 'Assigned'");
     $stmt->execute([$note, $_POST['id'] ?? 0, $uid]);
     if ($stmt->rowCount() === 1) {
@@ -55,6 +55,44 @@ if ($action === 'submit') {                      // UPDATE (applicant sends the 
     } else {
         flash('You cannot submit work for this application.', 'danger');
     }
+    go('my-tasks.php');
+}
+
+if ($action === 'complete' || $action === 'reject') {   // UPDATE (poster checks the submitted work)
+    $stmt = $pdo->prepare("SELECT a.*, t.user_id AS poster FROM applications a
+                           JOIN tasks t ON t.id = a.task_id WHERE a.id = ? AND a.status = 'Submitted'");
+    $stmt->execute([$_POST['id'] ?? 0]);
+    $app = $stmt->fetch();
+    // it must be my task and the work must be waiting to be checked
+    if (!$app || $app['poster'] != $uid) {
+        flash('You cannot check this work.', 'danger');
+        go('verify.php');
+    }
+
+    if ($action === 'complete') {
+        // every checklist item has to be ticked
+        $ids = $pdo->prepare('SELECT id FROM checklist_items WHERE task_id = ?');
+        $ids->execute([$app['task_id']]);
+        if (array_diff($ids->fetchAll(PDO::FETCH_COLUMN), $_POST['checked'] ?? [])) {
+            flash('Tick every checklist item before you mark it completed.', 'danger');
+            go('verify.php?id=' . $app['id']);
+        }
+        $pdo->prepare("UPDATE applications SET status = 'Completed' WHERE id = ?")->execute([$app['id']]);
+        $pdo->prepare("UPDATE tasks SET status = 'Completed' WHERE id = ?")->execute([$app['task_id']]);
+        flash('Task marked as completed.');
+        go('my-tasks.php');
+    }
+
+    // reject: a reason is needed so the applicant knows what to fix
+    $reason = trim($_POST['reason'] ?? '');
+    if (strlen($reason) < 10 || strlen($reason) > 255) {
+        flash('Give a reason in 10 to 255 characters.', 'danger');
+        go('verify.php?id=' . $app['id']);
+    }
+    // back to Assigned, so the applicant can fix the work and submit again
+    $pdo->prepare("UPDATE applications SET status = 'Assigned', reject_reason = ? WHERE id = ?")->execute([$reason, $app['id']]);
+    $pdo->prepare("UPDATE tasks SET status = 'Assigned' WHERE id = ?")->execute([$app['task_id']]);
+    flash('The work was sent back to the applicant.');
     go('my-tasks.php');
 }
 

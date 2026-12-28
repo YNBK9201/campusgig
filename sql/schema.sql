@@ -42,6 +42,7 @@ CREATE TABLE applications (
   created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
   submission_note VARCHAR(500) DEFAULT NULL,   -- what the applicant says they finished
   submitted_at TIMESTAMP NULL DEFAULT NULL,
+  reject_reason VARCHAR(255) DEFAULT NULL,     -- why the poster sent the work back
   UNIQUE (task_id, user_id),                -- one application per person per task
   FOREIGN KEY (task_id) REFERENCES tasks(id) ON DELETE CASCADE,
   FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE
