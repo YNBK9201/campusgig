@@ -1,4 +1,4 @@
--- CampusGig database
+-- CampusGig database 
 CREATE DATABASE IF NOT EXISTS campusgig CHARACTER SET utf8mb4;
 USE campusgig;
 
@@ -38,7 +38,7 @@ CREATE TABLE applications (
   task_id INT NOT NULL,
   user_id INT NOT NULL,
   note VARCHAR(255) DEFAULT '',
-  status ENUM('Applied','Assigned','Submitted','Completed','Rejected') DEFAULT 'Applied',
+  status ENUM('Applied','Assigned','Submitted','Completed','Rejected','Cancelled') DEFAULT 'Applied',
   created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
   submission_note VARCHAR(500) DEFAULT NULL,   -- what the applicant says they finished
   submitted_at TIMESTAMP NULL DEFAULT NULL,

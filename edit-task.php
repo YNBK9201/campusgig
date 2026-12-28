@@ -10,6 +10,12 @@ $stmt->execute([$_GET['id'] ?? 0, $_SESSION['user_id']]);
 $task = $stmt->fetch();
 if (!$task) { flash('Task not found.', 'danger'); go('my-tasks.php'); }
 
+// a cancelled or completed task is finished, so it can't be changed
+if (in_array($task['status'], ['Cancelled', 'Completed'])) {
+    flash('This task can no longer be edited.', 'warning');
+    go('my-tasks.php');
+}
+
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     $new = task_from_post();
     $errors = check_task($new);

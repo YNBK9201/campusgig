@@ -46,7 +46,14 @@ include 'includes/header.php';
           <div class="d-flex gap-2">
             <a href="task_view.php?id=<?= $t['id'] ?>" class="btn btn-outline-primary btn-sm">View</a>
             <?php if ($t['status'] === 'Submitted'): ?><a href="verify.php" class="btn btn-warning btn-sm">Check work</a><?php endif; ?>
-            <a href="edit-task.php?id=<?= $t['id'] ?>" class="btn btn-outline-secondary btn-sm">Edit</a>
+            <?php if (!in_array($t['status'], ['Cancelled', 'Completed'])): ?>
+              <a href="edit-task.php?id=<?= $t['id'] ?>" class="btn btn-outline-secondary btn-sm">Edit</a>
+            <?php endif; ?>
+            <?php if (in_array($t['status'], ['Open', 'Assigned'])): ?>
+              <form method="post" action="cancel-task.php" onsubmit="return confirm('Cancel this task? The people who applied will see that it was cancelled.');">
+                <input type="hidden" name="id" value="<?= $t['id'] ?>">
+                <button class="btn btn-outline-warning btn-sm">Cancel task</button></form>
+            <?php endif; ?>
             <form method="post" action="delete-task.php" onsubmit="return confirm('Delete this task?');">
               <input type="hidden" name="id" value="<?= $t['id'] ?>">
               <button class="btn btn-outline-danger btn-sm">Delete</button></form>
@@ -95,6 +102,9 @@ include 'includes/header.php';
                 <a href="rate.php?id=<?= $a['id'] ?>" class="btn btn-outline-primary btn-sm">Rate the poster</a>
               <?php endif; ?>
             </div>
+          <?php elseif ($a['status'] === 'Cancelled'): ?>
+            <div class="small text-muted">Note: <?= e($a['note']) ?></div>
+            <div class="small text-danger">The poster cancelled this task.</div>
           <?php else: ?><div class="small text-muted">Note: <?= e($a['note']) ?></div><?php endif; ?>
         </div>
       <?php endforeach; ?>
