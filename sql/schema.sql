@@ -1,4 +1,4 @@
--- CampusGig database 
+-- CampusGig database
 CREATE DATABASE IF NOT EXISTS campusgig CHARACTER SET utf8mb4;
 USE campusgig;
 
@@ -61,3 +61,10 @@ CREATE TABLE ratings (
   FOREIGN KEY (rater_id) REFERENCES users(id) ON DELETE CASCADE,
   FOREIGN KEY (rated_id) REFERENCES users(id) ON DELETE CASCADE
 );
+
+CREATE TABLE categories (
+  id INT AUTO_INCREMENT PRIMARY KEY,
+  name VARCHAR(50) NOT NULL UNIQUE          -- the admin adds, renames and deletes these
+);
+
+INSERT INTO categories (name) VALUES ('Tutoring'), ('Design'), ('Errands'), ('Event help'), ('Proof-reading');

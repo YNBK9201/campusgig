@@ -1,24 +1,40 @@
 <?php
 // init.php - session, DB connection and functions.
 session_start();
-//DB connection
+
 $pdo = new PDO('mysql:host=localhost;dbname=campusgig;charset=utf8mb4', 'root', '', [
     PDO::ATTR_ERRMODE => PDO::ERRMODE_EXCEPTION,
     PDO::ATTR_DEFAULT_FETCH_MODE => PDO::FETCH_ASSOC,
 ]);
-//categories for tasks, used in forms and validation
-$CATEGORIES = ['Tutoring', 'Design', 'Errands', 'Event help', 'Proof-reading'];
 
-// escape text before printing it in html-to block Cross-Site Scripting
+// the categories are in the database now, so the admin can change them
+$CATEGORIES = $pdo->query('SELECT name FROM categories ORDER BY name')->fetchAll(PDO::FETCH_COLUMN);
+
+// escape text before printing it in html
 function e($text) { return htmlspecialchars((string)$text, ENT_QUOTES, 'UTF-8'); }
-//redirect to pages
+
 function go($url) { header("Location: $url"); exit; }
-//display flash messages
+
 function flash($msg, $type = 'success') { $_SESSION['flash'] = [$msg, $type]; }
 
 // pages that need a logged in user call this at the top
 function login_required() {
     if (!isset($_SESSION['user_id'])) go('login.php');
+}
+
+// true when the logged in user is an Admin (the role is looked up, it is not kept in the session)
+function is_admin() {
+    global $pdo;
+    if (!isset($_SESSION['user_id'])) return false;
+    $stmt = $pdo->prepare('SELECT role FROM users WHERE id = ?');
+    $stmt->execute([$_SESSION['user_id']]);
+    return $stmt->fetchColumn() === 'Admin';
+}
+
+// admin pages call this at the top
+function admin_required() {
+    login_required();
+    if (!is_admin()) { flash('That page is for admins only.', 'danger'); go('browse.php'); }
 }
 
 // reads the task fields from the form

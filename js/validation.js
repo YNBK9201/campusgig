@@ -271,3 +271,22 @@ if (rateForm) {
     }
   });
 }
+
+/* ---------- admin: add or rename a category (one form for the add box and one for each row) ---------- */
+document.querySelectorAll(".categoryForm").forEach(function (form) {
+  var name = form.querySelector('input[name="name"]');
+
+  attachSubmit(
+    form,
+    function () {
+      var length = name.value.trim().length;
+      setError(
+        name,
+        length < 2 || length > 50 ? "The name needs 2 to 50 characters." : "",
+      );
+    },
+    function () {
+      form.submit();
+    },
+  );
+});
