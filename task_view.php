@@ -17,7 +17,10 @@ $items = $items->fetchAll();
 
 if ($isOwner) {
     // people who applied
-    $apps = $pdo->prepare('SELECT a.*, u.name, u.skills FROM applications a JOIN users u ON u.id = a.user_id WHERE a.task_id = ?');
+    $apps = $pdo->prepare('SELECT a.*, u.name, u.skills,
+                           (SELECT ROUND(AVG(r.score), 1) FROM ratings r WHERE r.rated_id = a.user_id) AS avg_rating,
+                           (SELECT COUNT(*) FROM ratings r WHERE r.rated_id = a.user_id) AS rating_count
+                           FROM applications a JOIN users u ON u.id = a.user_id WHERE a.task_id = ?');
     $apps->execute([$task['id']]);
     $apps = $apps->fetchAll();
 } else {
@@ -58,6 +61,9 @@ include 'includes/header.php';
       <div class="card card-body shadow-sm mb-2 flex-row justify-content-between align-items-center">
         <div><strong><?= e($a['name']) ?></strong> <span class="badge text-bg-secondary"><?= e($a['status']) ?></span>
           <div class="small text-muted">Skills: <?= e($a['skills'] ?: 'none listed') ?></div>
+          <div class="small text-muted">Rating:
+            <?php if ($a['rating_count']): ?><span class="text-warning">&#9733;</span> <?= $a['avg_rating'] ?> (<?= $a['rating_count'] ?>)
+            <?php else: ?>no ratings yet<?php endif; ?></div>
           <div class="small"><?= e($a['note']) ?></div>
           <?php if ($a['submission_note']): ?><div class="small mt-1"><strong>Submitted work:</strong> <?= e($a['submission_note']) ?></div><?php endif; ?></div>
         <?php if ($a['status'] === 'Submitted'): ?>

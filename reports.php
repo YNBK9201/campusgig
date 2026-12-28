@@ -42,6 +42,11 @@ $apps = $pdo->prepare("SELECT COUNT(*) AS sent, SUM(status IN ('Assigned', 'Subm
 $apps->execute([$uid]);
 $apps = $apps->fetch();   // SUM gives NULL when there are no rows, so cast to int when printing
 
+// my average rating from the people I worked with
+$rating = $pdo->prepare('SELECT ROUND(AVG(score), 1) AS average, COUNT(*) AS total FROM ratings WHERE rated_id = ?');
+$rating->execute([$uid]);
+$rating = $rating->fetch();
+
 include 'includes/header.php';
 ?>
 <main class="container py-4" style="max-width: 900px;">
@@ -107,14 +112,18 @@ include 'includes/header.php';
   <!-- admin sees reports 1 to 3 first, so this one is number 4 for them and number 1 for a normal user -->
   <h2 class="h5 fw-bold"><?= $isAdmin ? 4 : 1 ?>. My summary <span class="badge text-bg-secondary ms-1">All users</span></h2>
   <div class="row g-3">
-    <div class="col-6 col-md-3"><div class="card card-body bg-light">
+    <div class="col-6 col-md"><div class="card card-body bg-light">
       <div class="small text-muted">Tasks I posted</div><div class="fs-3 fw-bold"><?= (int)$posted ?></div></div></div>
-    <div class="col-6 col-md-3"><div class="card card-body bg-light">
+    <div class="col-6 col-md"><div class="card card-body bg-light">
       <div class="small text-muted">Applications sent</div><div class="fs-3 fw-bold"><?= (int)$apps['sent'] ?></div></div></div>
-    <div class="col-6 col-md-3"><div class="card card-body bg-light">
+    <div class="col-6 col-md"><div class="card card-body bg-light">
       <div class="small text-muted">Assigned to me</div><div class="fs-3 fw-bold"><?= (int)$apps['assigned'] ?></div></div></div>
-    <div class="col-6 col-md-3"><div class="card card-body bg-light">
+    <div class="col-6 col-md"><div class="card card-body bg-light">
       <div class="small text-muted">Rejected</div><div class="fs-3 fw-bold"><?= (int)$apps['rejected'] ?></div></div></div>
+    <div class="col-6 col-md"><div class="card card-body bg-light">
+      <div class="small text-muted">My rating</div>
+      <div class="fs-3 fw-bold"><?= $rating['total'] ? $rating['average'] : '-' ?></div>
+      <div class="small text-muted"><?= (int)$rating['total'] ?> rating(s)</div></div></div>
   </div>
 </main>
 <?php include 'includes/footer.php'; ?>

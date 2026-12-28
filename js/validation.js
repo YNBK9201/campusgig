@@ -1,10 +1,3 @@
-/*
-  validation.js - client side checks for CampusGig forms.
-  This only helps the user fix mistakes quickly. The PHP code
-  has to repeat every check on the server later (week 4/6),
-  because anyone can switch JavaScript off.
-*/
-
 // campus mail only - change the domain if the faculty uses another one
 var EMAIL_PATTERN = /^[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}$/;
 
@@ -263,3 +256,18 @@ document.querySelectorAll(".submitWorkForm").forEach(function (form) {
     },
   );
 });
+
+/* ---------- rate the other person ---------- */
+var rateForm = document.getElementById("rateForm");
+if (rateForm) {
+  var starError = document.getElementById("starError");
+
+  // a star must be chosen before the form is sent
+  rateForm.addEventListener("submit", function (e) {
+    if (!rateForm.querySelector('input[name="score"]:checked')) {
+      e.preventDefault();
+      rateForm.classList.add("was-validated");
+      starError.classList.add("show");
+    }
+  });
+}

@@ -1,4 +1,4 @@
--- CampusGig database (import this in phpMyAdmin)
+-- CampusGig database
 CREATE DATABASE IF NOT EXISTS campusgig CHARACTER SET utf8mb4;
 USE campusgig;
 
@@ -46,4 +46,18 @@ CREATE TABLE applications (
   UNIQUE (task_id, user_id),                -- one application per person per task
   FOREIGN KEY (task_id) REFERENCES tasks(id) ON DELETE CASCADE,
   FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE
+);
+
+CREATE TABLE ratings (
+  id INT AUTO_INCREMENT PRIMARY KEY,
+  application_id INT NOT NULL,
+  rater_id INT NOT NULL,                    -- who gave the rating
+  rated_id INT NOT NULL,                    -- who got it
+  score TINYINT NOT NULL,                   -- 1 to 5
+  comment VARCHAR(255) DEFAULT '',
+  created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+  UNIQUE (application_id, rater_id),        -- one rating per person for each completed task
+  FOREIGN KEY (application_id) REFERENCES applications(id) ON DELETE CASCADE,
+  FOREIGN KEY (rater_id) REFERENCES users(id) ON DELETE CASCADE,
+  FOREIGN KEY (rated_id) REFERENCES users(id) ON DELETE CASCADE
 );

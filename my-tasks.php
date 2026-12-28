@@ -4,14 +4,20 @@ login_required();
 $title = 'My tasks';
 $uid = $_SESSION['user_id'];
 
-$posted = $pdo->prepare('SELECT t.*, (SELECT COUNT(*) FROM applications a WHERE a.task_id = t.id) AS applicants
-                         FROM tasks t WHERE t.user_id = ? ORDER BY t.id DESC');
+$posted = $pdo->prepare("SELECT t.*, (SELECT COUNT(*) FROM applications a WHERE a.task_id = t.id) AS applicants,
+                         (SELECT a.id FROM applications a WHERE a.task_id = t.id AND a.status = 'Completed' LIMIT 1) AS done_app
+                         FROM tasks t WHERE t.user_id = ? ORDER BY t.id DESC");
 $posted->execute([$uid]);
 $posted = $posted->fetchAll();
 
 $applied = $pdo->prepare('SELECT a.*, t.title FROM applications a JOIN tasks t ON t.id = a.task_id WHERE a.user_id = ? ORDER BY a.id DESC');
 $applied->execute([$uid]);
 $applied = $applied->fetchAll();
+
+// the ratings I gave: application id => score
+$myRatings = $pdo->prepare('SELECT application_id, score FROM ratings WHERE rater_id = ?');
+$myRatings->execute([$uid]);
+$myRatings = $myRatings->fetchAll(PDO::FETCH_KEY_PAIR);
 include 'includes/header.php';
 ?>
 <main class="container py-4">
@@ -27,7 +33,16 @@ include 'includes/header.php';
         <div class="card card-body shadow-sm mb-2 flex-row justify-content-between align-items-center flex-wrap gap-2">
           <div><strong><?= e($t['title']) ?></strong>
             <span class="badge text-bg-secondary"><?= e($t['status']) ?></span>
-            <div class="small text-muted"><?= $t['applicants'] ?> applicant(s) | Due <?= e($t['deadline']) ?></div></div>
+            <div class="small text-muted"><?= $t['applicants'] ?> applicant(s) | Due <?= e($t['deadline']) ?></div>
+            <?php if ($t['done_app']): ?>
+              <div class="small mt-1">
+                <?php if (isset($myRatings[$t['done_app']])): ?>
+                  You rated the applicant: <span class="text-warning"><?= str_repeat('&#9733;', $myRatings[$t['done_app']]) ?></span>
+                <?php else: ?>
+                  <a href="rate.php?id=<?= $t['done_app'] ?>" class="btn btn-outline-primary btn-sm">Rate the applicant</a>
+                <?php endif; ?>
+              </div>
+            <?php endif; ?></div>
           <div class="d-flex gap-2">
             <a href="task_view.php?id=<?= $t['id'] ?>" class="btn btn-outline-primary btn-sm">View</a>
             <?php if ($t['status'] === 'Submitted'): ?><a href="verify.php" class="btn btn-warning btn-sm">Check work</a><?php endif; ?>
@@ -73,6 +88,13 @@ include 'includes/header.php';
           <?php elseif ($a['status'] === 'Completed'): ?>
             <div class="small mt-1"><strong>Your submitted work:</strong> <?= e($a['submission_note']) ?></div>
             <div class="small text-success">The poster accepted your work.</div>
+            <div class="small mt-1">
+              <?php if (isset($myRatings[$a['id']])): ?>
+                You rated the poster: <span class="text-warning"><?= str_repeat('&#9733;', $myRatings[$a['id']]) ?></span>
+              <?php else: ?>
+                <a href="rate.php?id=<?= $a['id'] ?>" class="btn btn-outline-primary btn-sm">Rate the poster</a>
+              <?php endif; ?>
+            </div>
           <?php else: ?><div class="small text-muted">Note: <?= e($a['note']) ?></div><?php endif; ?>
         </div>
       <?php endforeach; ?>
