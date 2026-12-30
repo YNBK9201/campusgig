@@ -15,9 +15,12 @@ $items = $pdo->prepare('SELECT description FROM checklist_items WHERE task_id = 
 $items->execute([$task['id']]);
 $items = $items->fetchAll();
 
+$apps = [];      // filled for the poster
+$mine = null;    // filled for an applicant
+
 if ($isOwner) {
     // people who applied
-    $apps = $pdo->prepare('SELECT a.*, u.name, u.skills,
+    $apps = $pdo->prepare('SELECT a.*, u.name, u.email, u.skills,
                            (SELECT ROUND(AVG(r.score), 1) FROM ratings r WHERE r.rated_id = a.user_id) AS avg_rating,
                            (SELECT COUNT(*) FROM ratings r WHERE r.rated_id = a.user_id) AS rating_count
                            FROM applications a JOIN users u ON u.id = a.user_id WHERE a.task_id = ?');
@@ -35,7 +38,9 @@ if ($isOwner) {
 }
 include 'includes/header.php';
 ?>
-<main class="container py-4" style="max-width: 760px;">
+<main class="container-fluid page-wide py-4">
+ <div class="row g-3">
+  <div class="<?= $isOwner ? 'col-lg-6' : 'col-12' ?>">
   <div class="card shadow-sm mb-3"><div class="card-body">
     <h1 class="h4 fw-bold"><?= e($task['title']) ?></h1>
     <p class="small text-muted mb-2">Posted by <?= e($task['poster']) ?> | Status: <?= e($task['status']) ?> | Due <?= e($task['deadline']) ?> | <?= e($task['location']) ?></p>
@@ -45,6 +50,18 @@ include 'includes/header.php';
     <p class="mt-3"><?= nl2br(e($task['description'])) ?></p>
     <h2 class="h6 fw-bold">Completion checklist</h2>
     <ul class="mb-0"><?php foreach ($items as $i): ?><li><?= e($i['description']) ?></li><?php endforeach; ?></ul>
+
+    <?php if (!$isOwner && !$mine && $task['status'] === 'Open'): ?>
+      <!-- apply form sits inside the same card, under the checklist -->
+      <hr>
+      <form method="post" action="application.php">
+        <input type="hidden" name="action" value="apply">
+        <input type="hidden" name="task_id" value="<?= $task['id'] ?>">
+        <label for="note" class="form-label fw-bold">Short note to the poster (optional)</label>
+        <input type="text" id="note" name="note" class="form-control mb-3" maxlength="255">
+        <button class="btn btn-primary btn-sm px-4">Apply for this task</button>
+      </form>
+    <?php endif; ?>
   </div></div>
 
   <?php if ($isOwner): ?>
@@ -63,12 +80,21 @@ include 'includes/header.php';
         <button class="btn btn-outline-danger btn-sm">Delete</button>
       </form>
     </div>
+  <?php endif; ?>
+  </div>
+
+  <div class="<?= $isOwner ? 'col-lg-6' : 'col-12' ?>">
+  <?php if ($isOwner): ?>
     <h2 class="h5 fw-bold">Applicants</h2>
     <?php if (!$apps): ?><p class="text-muted">Nobody has applied yet.</p><?php endif; ?>
     <?php foreach ($apps as $a): ?>
       <div class="card card-body shadow-sm mb-2 flex-row justify-content-between align-items-center">
         <div><strong><?= e($a['name']) ?></strong> <span class="badge text-bg-secondary"><?= e($a['status']) ?></span>
           <div class="small text-muted">Skills: <?= e($a['skills'] ?: 'none listed') ?></div>
+          <?php if (in_array($a['status'], ['Assigned', 'Submitted', 'Completed'])): ?>
+            <!-- the email is shown only after I picked this person, so we can talk about details and send files -->
+            <div class="small"><strong>Contact:</strong> <a href="mailto:<?= e($a['email']) ?>"><?= e($a['email']) ?></a></div>
+          <?php endif; ?>
           <div class="small text-muted">Rating:
             <?php if ($a['rating_count']): ?><span class="text-warning">&#9733;</span> <?= $a['avg_rating'] ?> (<?= $a['rating_count'] ?>)
             <?php else: ?>no ratings yet<?php endif; ?></div>
@@ -76,6 +102,8 @@ include 'includes/header.php';
           <?php if ($a['submission_note']): ?><div class="small mt-1"><strong>Submitted work:</strong> <?= e($a['submission_note']) ?></div><?php endif; ?></div>
         <?php if ($a['status'] === 'Submitted'): ?>
           <a href="verify.php?id=<?= $a['id'] ?>" class="btn btn-warning btn-sm">Check work</a>
+        <?php endif; ?>
+        <?php if (in_array($a['status'], ['Assigned', 'Submitted'])): ?>
         <?php endif; ?>
         <?php if ($task['status'] === 'Open'): ?>
           <form method="post" action="application.php">
@@ -91,14 +119,8 @@ include 'includes/header.php';
     <div class="alert alert-secondary">This task is no longer open.</div>
   <?php elseif ($mine): ?>
     <div class="alert alert-info">You applied for this task. Status: <?= e($mine['status']) ?>. <a href="my-tasks.php">Manage in My tasks</a></div>
-  <?php else: ?>
-    <form method="post" action="application.php" class="card card-body shadow-sm">
-      <input type="hidden" name="action" value="apply">
-      <input type="hidden" name="task_id" value="<?= $task['id'] ?>">
-      <label for="note" class="form-label">Short note to the poster (optional)</label>
-      <input type="text" id="note" name="note" class="form-control mb-3" maxlength="255">
-      <button class="btn btn-primary">Apply for this task</button>
-    </form>
   <?php endif; ?>
+  </div>
+ </div>
 </main>
 <?php include 'includes/footer.php'; ?>

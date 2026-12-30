@@ -17,13 +17,15 @@ if ($appId === 0) {
     $waiting = $list->fetchAll();
     include 'includes/header.php';
 ?>
-<main class="container py-4" style="max-width: 760px;">
+<main class="container-fluid page-wide py-4">
   <h1 class="h3 fw-bold mb-3">Verify completion</h1>
   <?php if (!$waiting): ?>
     <p class="text-muted">No work is waiting for you to check. When an applicant submits their work, it shows up here.</p>
   <?php endif; ?>
+  <div class="row row-cols-1 row-cols-xl-2 g-2">
   <?php foreach ($waiting as $w): ?>
-    <div class="card card-body shadow-sm mb-2 flex-row justify-content-between align-items-center flex-wrap gap-2">
+    <div class="col">
+    <div class="card card-body shadow-sm h-100 flex-row justify-content-between align-items-center flex-wrap gap-2">
       <div>
         <strong><?= e($w['title']) ?></strong>
         <div class="small text-muted">Applicant: <?= e($w['name']) ?> | Submitted <?= e($w['submitted_at']) ?></div>
@@ -31,7 +33,9 @@ if ($appId === 0) {
       </div>
       <a href="verify.php?id=<?= $w['id'] ?>" class="btn btn-primary btn-sm">Check work</a>
     </div>
+    </div>
   <?php endforeach; ?>
+  </div>
 </main>
 <?php
     include 'includes/footer.php';
@@ -39,7 +43,7 @@ if ($appId === 0) {
 }
 
 // one submission: it must be mine (I posted the task) and still waiting
-$stmt = $pdo->prepare("SELECT a.*, t.title, t.mode, t.skill_wanted, t.amount, u.name AS applicant
+$stmt = $pdo->prepare("SELECT a.*, t.title, t.mode, t.skill_wanted, t.amount, u.name AS applicant, u.email AS applicant_email
                        FROM applications a
                        JOIN tasks t ON t.id = a.task_id
                        JOIN users u ON u.id = a.user_id
@@ -54,13 +58,15 @@ $items = $items->fetchAll();
 $barter = $app['mode'] === 'SkillBarter';
 include 'includes/header.php';
 ?>
-<main class="container py-4" style="max-width: 760px;">
+<main class="container-fluid page-wide py-4">
   <h1 class="h3 fw-bold mb-3">Verify completion</h1>
 
-  <div class="card shadow-sm mb-3">
+  <div class="row g-4">
+  <div class="col-lg-6">
+  <div class="card shadow-sm h-100">
     <div class="card-body">
       <h2 class="h5 fw-bold mb-1"><?= e($app['title']) ?></h2>
-      <p class="mb-2 small text-muted">Applicant: <?= e($app['applicant']) ?> | Submitted <?= e($app['submitted_at']) ?></p>
+      <p class="mb-2 small text-muted">Applicant: <?= e($app['applicant']) ?> (<a href="mailto:<?= e($app['applicant_email']) ?>"><?= e($app['applicant_email']) ?></a>) | Submitted <?= e($app['submitted_at']) ?></p>
       <span class="badge <?= $barter ? 'badge-barter' : 'badge-cash' ?>"><?= $barter ? 'Skill-Barter' : 'Cash' ?></span>
       <span class="small text-muted ms-2"><?= $barter ? 'Skill wanted: ' . e($app['skill_wanted']) : 'Rs. ' . number_format($app['amount']) ?></span>
       <hr>
@@ -68,8 +74,10 @@ include 'includes/header.php';
       <p class="mb-0"><?= nl2br(e($app['submission_note'])) ?></p>
     </div>
   </div>
+  </div>
 
-  <form id="verifyForm" method="post" action="application.php" class="card card-body shadow-sm" novalidate>
+  <div class="col-lg-6">
+  <form id="verifyForm" method="post" action="application.php" class="card card-body shadow-sm h-100" novalidate>
     <input type="hidden" name="id" value="<?= $app['id'] ?>">
     <h3 class="h6 fw-bold">Completion checklist</h3>
     <?php foreach ($items as $i): ?>
@@ -92,5 +100,7 @@ include 'includes/header.php';
     </div>
     <div class="form-text mt-2">Mark completed unlocks once every checklist item is ticked.</div>
   </form>
+  </div>
+  </div>
 </main>
 <?php include 'includes/footer.php'; ?>
