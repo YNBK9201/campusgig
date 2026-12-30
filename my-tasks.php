@@ -10,27 +10,59 @@ $posted = $pdo->prepare("SELECT t.*, (SELECT COUNT(*) FROM applications a WHERE 
 $posted->execute([$uid]);
 $posted = $posted->fetchAll();
 
-$applied = $pdo->prepare('SELECT a.*, t.title FROM applications a JOIN tasks t ON t.id = a.task_id WHERE a.user_id = ? ORDER BY a.id DESC');
+$applied = $pdo->prepare('SELECT a.*, t.title, t.description AS task_description, t.deadline, t.location, t.mode, t.amount, t.skill_wanted, u.name AS poster_name, u.email AS poster_email
+                           FROM applications a JOIN tasks t ON t.id = a.task_id JOIN users u ON u.id = t.user_id
+                           WHERE a.user_id = ? ORDER BY a.id DESC');
 $applied->execute([$uid]);
 $applied = $applied->fetchAll();
+
+// checklist items of the tasks I applied for, grouped by task id (so I can see what the poster will check)
+$checklists = [];
+if ($applied) {
+    $ids = array_unique(array_column($applied, 'task_id'));
+    $in = implode(',', array_fill(0, count($ids), '?'));
+    $q = $pdo->prepare("SELECT task_id, description FROM checklist_items WHERE task_id IN ($in) ORDER BY id");
+    $q->execute(array_values($ids));
+    foreach ($q->fetchAll() as $row) { $checklists[$row['task_id']][] = $row['description']; }
+}
 
 // the ratings I gave: application id => score
 $myRatings = $pdo->prepare('SELECT application_id, score FROM ratings WHERE rater_id = ?');
 $myRatings->execute([$uid]);
 $myRatings = $myRatings->fetchAll(PDO::FETCH_KEY_PAIR);
+
+// split my applications into three tabs: still waiting, tasks I won (to do), and finished ones (history)
+$groups = [
+    'applied'   => ['label' => 'My applications', 'list' => [],
+                    'empty' => 'No pending applications. <a href="browse.php">Browse tasks</a>'],
+    'won'       => ['label' => 'Tasks I won', 'list' => [],
+                    'empty' => 'You have no task to work on right now.'],
+    'completed' => ['label' => 'Completed', 'list' => [],
+                    'empty' => 'Nothing completed yet. Finished tasks will show here.'],
+];
+foreach ($applied as $a) {
+    if (in_array($a['status'], ['Assigned', 'Submitted'])) $groups['won']['list'][] = $a;
+    elseif ($a['status'] === 'Completed')                  $groups['completed']['list'][] = $a;
+    else                                                   $groups['applied']['list'][] = $a;   // Applied, Rejected, Cancelled
+}
 include 'includes/header.php';
 ?>
-<main class="container py-4">
+<main class="container-fluid page-wide py-4">
   <h1 class="h3 fw-bold mb-3">My tasks</h1>
   <ul class="nav nav-tabs mb-3">
     <li class="nav-item"><button class="nav-link active" data-bs-toggle="tab" data-bs-target="#posted" type="button">Posted by me</button></li>
-    <li class="nav-item"><button class="nav-link" data-bs-toggle="tab" data-bs-target="#applied" type="button">My applications</button></li>
+    <?php foreach ($groups as $gid => $g): ?>
+    <li class="nav-item"><button class="nav-link" data-bs-toggle="tab" data-bs-target="#<?= $gid ?>" type="button"><?= $g['label'] ?>
+      <span class="badge text-bg-secondary"><?= count($g['list']) ?></span></button></li>
+    <?php endforeach; ?>
   </ul>
   <div class="tab-content">
     <div class="tab-pane fade show active" id="posted">
       <?php if (!$posted): ?><p class="text-muted">You have not posted anything yet. <a href="post-task.php">Post a task</a></p><?php endif; ?>
+      <div class="row row-cols-1 row-cols-xl-2 g-2">
       <?php foreach ($posted as $t): ?>
-        <div class="card card-body shadow-sm mb-2 flex-row justify-content-between align-items-center flex-wrap gap-2">
+        <div class="col">
+        <div class="card card-body shadow-sm h-100 flex-row justify-content-between align-items-center flex-wrap gap-2">
           <div><strong><?= e($t['title']) ?></strong>
             <span class="badge text-bg-secondary"><?= e($t['status']) ?></span>
             <div class="small text-muted"><?= $t['applicants'] ?> applicant(s) | Due <?= e($t['deadline']) ?></div>
@@ -59,14 +91,30 @@ include 'includes/header.php';
               <button class="btn btn-outline-danger btn-sm">Delete</button></form>
           </div>
         </div>
+        </div>
       <?php endforeach; ?>
+      </div>
     </div>
 
-    <div class="tab-pane fade" id="applied">
-      <?php if (!$applied): ?><p class="text-muted">You have not applied for any task yet. <a href="browse.php">Browse tasks</a></p><?php endif; ?>
-      <?php foreach ($applied as $a): ?>
-        <div class="card card-body shadow-sm mb-2">
+    <?php foreach ($groups as $gid => $g): ?>
+    <div class="tab-pane fade" id="<?= $gid ?>">
+      <?php if (!$g['list']): ?><p class="text-muted"><?= $g['empty'] ?></p><?php endif; ?>
+      <div class="row row-cols-1 row-cols-xl-2 g-2">
+      <?php foreach ($g['list'] as $a): ?>
+        <div class="col">
+        <div class="card card-body shadow-sm h-100">
           <div><strong><?= e($a['title']) ?></strong> <span class="badge text-bg-secondary"><?= e($a['status']) ?></span></div>
+          <!-- whose task it is and what it was about -->
+          <div class="small text-muted mb-1">
+            Posted by <?= e($a['poster_name']) ?> | Due <?= e($a['deadline']) ?> | <?= e($a['location']) ?> |
+            <?= $a['mode'] === 'SkillBarter' ? 'Skill-Barter, wanted: ' . e($a['skill_wanted']) : 'Cash, Rs. ' . number_format($a['amount']) ?>
+            | <a href="task_view.php?id=<?= $a['task_id'] ?>">View task</a>
+          </div>
+          <div class="small mb-2"><?= e(mb_strimwidth($a['task_description'], 0, 140, '...')) ?></div>
+          <?php if (in_array($a['status'], ['Assigned', 'Submitted', 'Completed'])): ?>
+            <!-- shown only after the poster picked me, to ask about details or send files -->
+            <div class="small mb-2"><strong>Contact the poster:</strong> <a href="mailto:<?= e($a['poster_email']) ?>"><?= e($a['poster_email']) ?></a></div>
+          <?php endif; ?>
           <?php if ($a['status'] === 'Applied'): ?>
             <form method="post" action="application.php" class="d-flex gap-2 mt-2">
               <input type="hidden" name="action" value="update_note">
@@ -84,6 +132,10 @@ include 'includes/header.php';
             <form method="post" action="application.php" class="submitWorkForm" novalidate>
               <input type="hidden" name="action" value="submit">
               <input type="hidden" name="id" value="<?= $a['id'] ?>">
+              <?php if (!empty($checklists[$a['task_id']])): ?>
+                <div class="small fw-bold">The poster will check these before accepting:</div>
+                <ul class="small mb-2"><?php foreach ($checklists[$a['task_id']] as $ci): ?><li><?= e($ci) ?></li><?php endforeach; ?></ul>
+              <?php endif; ?>
               <label class="form-label small fw-bold">You got this task. Describe the work you finished</label>
               <div class="mb-2"><textarea name="submission_note" class="form-control" rows="2" maxlength="500" required></textarea>
                 <div class="invalid-feedback">Write at least 10 characters about the work.</div></div>
@@ -107,8 +159,26 @@ include 'includes/header.php';
             <div class="small text-danger">The poster cancelled this task.</div>
           <?php else: ?><div class="small text-muted">Note: <?= e($a['note']) ?></div><?php endif; ?>
         </div>
+        </div>
       <?php endforeach; ?>
+      </div>
     </div>
+    <?php endforeach; ?>
   </div>
 </main>
+<script>
+// remember the last tab, so after submitting work the page comes back to the same tab
+// (a link like my-tasks.php#won also works)
+document.addEventListener('DOMContentLoaded', function () {
+  var want = window.location.hash;
+  try { if (!want) want = sessionStorage.getItem('myTasksTab') || ''; } catch (e) {}
+  var btn = want ? document.querySelector('[data-bs-target="' + want + '"]') : null;
+  if (btn) bootstrap.Tab.getOrCreateInstance(btn).show();
+  document.querySelectorAll('[data-bs-toggle="tab"]').forEach(function (b) {
+    b.addEventListener('shown.bs.tab', function () {
+      try { sessionStorage.setItem('myTasksTab', b.getAttribute('data-bs-target')); } catch (e) {}
+    });
+  });
+});
+</script>
 <?php include 'includes/footer.php'; ?>
