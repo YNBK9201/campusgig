@@ -32,7 +32,7 @@ $stmt->execute([$uid]);
 $list = $stmt->fetchAll();
 include 'includes/header.php';
 ?>
-<main class="container py-4" style="max-width: 760px;">
+<main class="container-fluid page-wide py-4">
   <div class="d-flex justify-content-between align-items-center mb-3">
     <h1 class="h3 fw-bold mb-0">Notifications</h1>
     <?php if ($list): ?>

@@ -57,10 +57,12 @@ $list = $pdo->query('SELECT c.id, c.name, (SELECT COUNT(*) FROM tasks t WHERE t.
                      FROM categories c ORDER BY c.name')->fetchAll();
 include 'includes/header.php';
 ?>
-<main class="container py-4" style="max-width: 760px;">
+<main class="container-fluid page-wide py-4">
   <h1 class="h3 fw-bold mb-3">Manage categories <span class="badge text-bg-warning fs-6 align-middle">Admin only</span></h1>
 
-  <form method="post" class="categoryForm card card-body shadow-sm mb-4" novalidate>
+  <div class="row g-4">
+  <div class="col-lg-4">
+  <form method="post" class="categoryForm card card-body shadow-sm" novalidate>
     <input type="hidden" name="action" value="add">
     <label for="newName" class="form-label">Add a category</label>
     <div class="d-flex gap-2">
@@ -71,7 +73,9 @@ include 'includes/header.php';
       <button class="btn btn-primary align-self-start">Add</button>
     </div>
   </form>
+  </div>
 
+  <div class="col-lg-8">
   <div class="card shadow-sm">
     <div class="table-responsive">
       <table class="table align-middle mb-0">
@@ -105,5 +109,7 @@ include 'includes/header.php';
     </div>
   </div>
   <p class="form-text mt-2">A category that tasks already use cannot be deleted. You can rename it, and the tasks follow the new name.</p>
+  </div>
+  </div>
 </main>
 <?php include 'includes/footer.php'; ?>

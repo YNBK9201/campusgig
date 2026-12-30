@@ -46,14 +46,18 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && !$old) {
 }
 include 'includes/header.php';
 ?>
-<main class="container py-4" style="max-width: 640px;">
+<main class="container-fluid page-wide py-4">
   <h1 class="h3 fw-bold mb-3">Rate the <?= e($otherRole) ?></h1>
 
-  <div class="card shadow-sm mb-3"><div class="card-body">
+  <div class="row g-4">
+  <div class="col-lg-5">
+  <div class="card shadow-sm h-100"><div class="card-body">
     <h2 class="h5 fw-bold mb-1"><?= e($app['title']) ?></h2>
     <p class="mb-0 small text-muted">You are rating <strong><?= e($otherName) ?></strong> (<?= e($otherRole) ?>)</p>
   </div></div>
+  </div>
 
+  <div class="col-lg-7">
   <?php foreach ($errors as $err): ?><div class="alert alert-danger py-2"><?= e($err) ?></div><?php endforeach; ?>
 
   <?php if ($old): ?>
@@ -82,10 +86,12 @@ include 'includes/header.php';
         <textarea id="comment" name="comment" class="form-control" rows="2" maxlength="255"></textarea>
       </div>
       <div class="text-end">
-        <a href="my-tasks.php" class="btn btn-link">Skip for now</a>
+        <a href="my-tasks.php" class="btn btn-warning px-4">Skip for now</a>
         <button type="submit" class="btn btn-primary">Save rating</button>
       </div>
     </form>
   <?php endif; ?>
+  </div>
+  </div>
 </main>
 <?php include 'includes/footer.php'; ?>

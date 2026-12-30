@@ -21,33 +21,94 @@ body {
   --bs-btn-hover-border-color: var(--cg-blue-dark);
   --bs-btn-active-bg: var(--cg-blue-dark);
 }
-.navbar-cg { background: var(--cg-blue); }
-.navbar-brand span { color: var(--cg-amber); }
+.navbar-cg {
+  background: var(--cg-blue);
+}
+.navbar-brand span {
+  color: var(--cg-amber);
+}
 
 /* the two task modes get their own badge colour so they are easy to tell apart */
-.badge-cash { background: var(--cg-green); }
-.badge-barter { background: var(--cg-amber); color: #222; }
+.badge-cash {
+  background: var(--cg-green);
+}
+.badge-barter {
+  background: var(--cg-amber);
+  color: #222;
+}
 
-.task-card { border-left: 4px solid #c9d3dd; }
-.task-card.cash { border-left-color: var(--cg-green); }
-.task-card.barter { border-left-color: var(--cg-amber); }
+.task-card {
+  border-left: 4px solid #c9d3dd;
+}
+.task-card.cash {
+  border-left-color: var(--cg-green);
+}
+.task-card.barter {
+  border-left-color: var(--cg-amber);
+}
 
 /* login / register boxes */
-.auth-box { max-width: 440px; margin: 3rem auto; }
+.auth-box {
+  max-width: 440px;
+  margin: 3rem auto;
+}
 
 /* checklist rows on the post-task page */
-.checklist-row { display: flex; gap: .5rem; margin-bottom: .5rem; }
+.checklist-row {
+  display: flex;
+  gap: 0.5rem;
+  margin-bottom: 0.5rem;
+}
 
 /* star rating - radios hidden, labels act as stars */
-.stars { display: inline-flex; flex-direction: row-reverse; gap: .15rem; }
-.stars input { position: absolute; opacity: 0; }
-.stars label { font-size: 1.8rem; color: #c4c9ce; cursor: pointer; }
+.stars {
+  display: inline-flex;
+  flex-direction: row-reverse;
+  gap: 0.15rem;
+}
+.stars input {
+  position: absolute;
+  opacity: 0;
+}
+.stars label {
+  font-size: 1.8rem;
+  color: #c4c9ce;
+  cursor: pointer;
+}
 .stars input:checked ~ label,
 .stars label:hover,
-.stars label:hover ~ label { color: var(--cg-amber); }
-.stars input:focus-visible + label { outline: 2px solid var(--cg-blue); }
+.stars label:hover ~ label {
+  color: var(--cg-amber);
+}
+.stars input:focus-visible + label {
+  outline: 2px solid var(--cg-blue);
+}
 
-.rating-error { display: none; }
-.was-validated .rating-error.show { display: block; }
+.rating-error {
+  display: none;
+}
+.was-validated .rating-error.show {
+  display: block;
+}
 
-footer { font-size: .85rem; color: #6c757d; }
+footer {
+  font-size: 0.85rem;
+  color: #6c757d;
+}
+
+/* pages use the full width, with some space on the sides */
+.page-wide {
+  padding-left: 2rem;
+  padding-right: 2rem;
+}
+@media (min-width: 1400px) {
+  .page-wide {
+    padding-left: 3rem;
+    padding-right: 3rem;
+  }
+}
+
+/* bell icon in the top bar */
+.nav-bell:hover {
+  color: #fff !important;
+}

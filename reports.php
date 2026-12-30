@@ -9,6 +9,13 @@ $stmt = $pdo->prepare('SELECT role FROM users WHERE id = ?');
 $stmt->execute([$uid]);
 $isAdmin = $stmt->fetchColumn() === 'Admin';
 
+// start empty, the admin block below fills them (keeps the editor from warning)
+$status = [];
+$totalTasks = 0;
+$byCategory = [];
+$sumCash = $sumBarter = 0;
+$popular = [];
+
 if ($isAdmin) {
     // report 1: how many tasks are in each status
     $status = ['Open' => 0, 'Assigned' => 0, 'Submitted' => 0, 'Completed' => 0, 'Cancelled' => 0];
@@ -49,7 +56,7 @@ $rating = $rating->fetch();
 
 include 'includes/header.php';
 ?>
-<main class="container py-4" style="max-width: 900px;">
+<main class="container-fluid page-wide py-4">
   <h1 class="h3 fw-bold mb-4">Reports</h1>
 
   <?php if ($isAdmin): ?>
@@ -70,6 +77,8 @@ include 'includes/header.php';
         <div class="small text-danger-emphasis">Cancelled</div><div class="fs-3 fw-bold text-danger-emphasis"><?= $status['Cancelled'] ?></div></div></div>
     </div>
 
+    <div class="row g-4">
+    <div class="col-xl-6">
     <h2 class="h5 fw-bold">2. Tasks by category and mode <span class="badge text-bg-warning ms-1">Admin only</span></h2>
     <div class="card shadow-sm mb-4">
       <div class="table-responsive">
@@ -90,6 +99,8 @@ include 'includes/header.php';
       </div>
     </div>
 
+    </div>
+    <div class="col-xl-6">
     <h2 class="h5 fw-bold">3. Most popular tasks (top 5) <span class="badge text-bg-warning ms-1">Admin only</span></h2>
     <div class="card shadow-sm mb-4">
       <div class="table-responsive">
@@ -105,6 +116,8 @@ include 'includes/header.php';
           </tbody>
         </table>
       </div>
+    </div>
+    </div>
     </div>
 
   <?php endif; ?>
