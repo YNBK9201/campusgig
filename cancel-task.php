@@ -4,6 +4,13 @@ login_required();
 
 // cancel only through POST, same as delete, so a link click can't do it by accident
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
+    // a task with an open dispute is for the admin to decide
+    $open = $pdo->prepare("SELECT COUNT(*) FROM disputes d JOIN applications a ON a.id = d.application_id WHERE a.task_id = ? AND d.status = 'Open'");
+    $open->execute([$_POST['id'] ?? 0]);
+    if ($open->fetchColumn() > 0) {
+        flash('This task has an open dispute, so it cannot be cancelled now.', 'warning');
+        go('my-tasks.php');
+    }
     // only my own task, and only while it is Open or Assigned (a Submitted task has to be checked first)
     $stmt = $pdo->prepare("UPDATE tasks SET status = 'Cancelled' WHERE id = ? AND user_id = ? AND status IN ('Open', 'Assigned')");
     $stmt->execute([$_POST['id'] ?? 0, $_SESSION['user_id']]);

@@ -46,6 +46,10 @@ if ($action === 'submit') {                      // UPDATE (applicant sends the 
         flash('Describe your work in 10 to 500 characters.', 'danger');
         go('my-tasks.php');
     }
+    if (has_open_dispute((int)($_POST['id'] ?? 0))) {
+        flash('There is an open dispute for this task. Wait for the admin to decide.', 'warning');
+        go('my-tasks.php');
+    }
     // only my own application, and only while it is Assigned
     $stmt = $pdo->prepare("UPDATE applications SET status = 'Submitted', submission_note = ?, submitted_at = NOW(), reject_reason = NULL
                            WHERE id = ? AND user_id = ? AND status = 'Assigned'");
@@ -72,6 +76,10 @@ if ($action === 'complete' || $action === 'reject') {   // UPDATE (poster checks
     // it must be my task and the work must be waiting to be checked
     if (!$app || $app['poster'] != $uid) {
         flash('You cannot check this work.', 'danger');
+        go('verify.php');
+    }
+    if (has_open_dispute($app['id'])) {
+        flash('There is an open dispute for this work. Wait for the admin to decide.', 'warning');
         go('verify.php');
     }
 

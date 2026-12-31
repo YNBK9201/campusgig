@@ -104,6 +104,7 @@ include 'includes/header.php';
           <a href="verify.php?id=<?= $a['id'] ?>" class="btn btn-warning btn-sm">Check work</a>
         <?php endif; ?>
         <?php if (in_array($a['status'], ['Assigned', 'Submitted'])): ?>
+          <a href="dispute.php?id=<?= $a['id'] ?>" class="btn btn-outline-danger btn-sm">Report a problem</a>
         <?php endif; ?>
         <?php if ($task['status'] === 'Open'): ?>
           <form method="post" action="application.php">

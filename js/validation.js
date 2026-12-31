@@ -294,6 +294,54 @@ if (rateForm) {
   });
 }
 
+/* ---------- report a problem (dispute) ---------- */
+var disputeForm = document.getElementById("disputeForm");
+if (disputeForm) {
+  var disputeReason = document.getElementById("disputeReason");
+
+  attachSubmit(
+    disputeForm,
+    function () {
+      var length = disputeReason.value.trim().length;
+      setError(
+        disputeReason,
+        length < 10 || length > 255
+          ? "Explain the problem in 10 to 255 characters."
+          : "",
+      );
+    },
+    function () {
+      disputeForm.submit();
+    },
+  );
+}
+
+/* ---------- admin: decide a dispute (one form for each dispute) ---------- */
+document.querySelectorAll(".resolveForm").forEach(function (form) {
+  var note = form.querySelector("textarea");
+  var picked = form.querySelector(".decision-error");
+
+  attachSubmit(
+    form,
+    function () {
+      var length = note.value.trim().length;
+      setError(
+        note,
+        length < 10 || length > 255
+          ? "Write a note of 10 to 255 characters."
+          : "",
+      );
+      // one decision has to be chosen
+      var chosen = form.querySelector('input[name="decision"]:checked');
+      picked.classList.toggle("d-none", !!chosen);
+      if (!chosen) note.setCustomValidity("Choose a decision first.");
+    },
+    function () {
+      form.submit();
+    },
+  );
+});
+
 /* ---------- admin: add or rename a category (one form for the add box and one for each row) ---------- */
 document.querySelectorAll(".categoryForm").forEach(function (form) {
   var name = form.querySelector('input[name="name"]');

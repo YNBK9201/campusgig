@@ -25,6 +25,8 @@
           <li class="nav-item"><a class="nav-link" href="reports.php">Reports</a></li>
           <?php if (is_admin()): ?>
             <li class="nav-item"><a class="nav-link" href="admin-categories.php">Categories</a></li>
+            <?php $openDisputes = (int)$pdo->query("SELECT COUNT(*) FROM disputes WHERE status = 'Open'")->fetchColumn(); ?>
+            <li class="nav-item"><a class="nav-link" href="admin-disputes.php">Disputes<?php if ($openDisputes): ?> <span class="badge text-bg-danger"><?= $openDisputes ?></span><?php endif; ?></a></li>
           <?php endif; ?>
         </ul>
         <?php $unread = unread_count(); ?>

@@ -140,10 +140,12 @@ include 'includes/header.php';
               <div class="mb-2"><textarea name="submission_note" class="form-control" rows="2" maxlength="500" required></textarea>
                 <div class="invalid-feedback">Write at least 10 characters about the work.</div></div>
               <button class="btn btn-primary btn-sm">Submit work</button>
+              <a href="dispute.php?id=<?= $a['id'] ?>" class="btn btn-outline-danger btn-sm">Report a problem</a>
             </form>
           <?php elseif ($a['status'] === 'Submitted'): ?>
             <div class="small mt-1"><strong>Your submitted work:</strong> <?= e($a['submission_note']) ?></div>
             <div class="small text-muted">Waiting for the poster to check it.</div>
+            <a href="dispute.php?id=<?= $a['id'] ?>" class="btn btn-outline-danger btn-sm mt-2">Report a problem</a>
           <?php elseif ($a['status'] === 'Completed'): ?>
             <div class="small mt-1"><strong>Your submitted work:</strong> <?= e($a['submission_note']) ?></div>
             <div class="small text-success">The poster accepted your work.</div>
@@ -173,7 +175,10 @@ document.addEventListener('DOMContentLoaded', function () {
   var want = window.location.hash;
   try { if (!want) want = sessionStorage.getItem('myTasksTab') || ''; } catch (e) {}
   var btn = want ? document.querySelector('[data-bs-target="' + want + '"]') : null;
-  if (btn) bootstrap.Tab.getOrCreateInstance(btn).show();
+  if (btn) {
+    bootstrap.Tab.getOrCreateInstance(btn).show();
+    try { sessionStorage.setItem('myTasksTab', want); } catch (e) {}
+  }
   document.querySelectorAll('[data-bs-toggle="tab"]').forEach(function (b) {
     b.addEventListener('shown.bs.tab', function () {
       try { sessionStorage.setItem('myTasksTab', b.getAttribute('data-bs-target')); } catch (e) {}

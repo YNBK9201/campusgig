@@ -54,6 +54,14 @@ function unread_count() {
     return (int)$stmt->fetchColumn();
 }
 
+// true when an application has a dispute that the admin has not decided yet
+function has_open_dispute($appId) {
+    global $pdo;
+    $stmt = $pdo->prepare("SELECT COUNT(*) FROM disputes WHERE application_id = ? AND status = 'Open'");
+    $stmt->execute([$appId]);
+    return $stmt->fetchColumn() > 0;
+}
+
 // reads the task fields from the form
 function task_from_post() {
     return [
